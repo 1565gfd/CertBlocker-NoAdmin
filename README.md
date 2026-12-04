@@ -5,8 +5,7 @@
 добавляя его в хранилище `CurrentUser\Disallowed`. UAC не запрашивается, доступ к
 Настройкам Windows не нужен.
 
-## English description
-
+## Description
 CertBlocker-NoAdmin is a version of [CertBlocker](https://github.com/1565gfd/CertBlocker) that does not require administrator privileges. It marks a certificate as untrusted for the **current Windows user** by adding it to the `CurrentUser\\Disallowed` store. It does not request UAC elevation or require access to Windows Settings.
 
 
