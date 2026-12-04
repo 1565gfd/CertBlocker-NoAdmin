@@ -59,6 +59,38 @@ D6E2B38E1D57A9C287BEC9C6570202C12DC0F16F1B6B3EA91F434E0E62DAE41A
 - [CertBlocker-NoAdmin](https://github.com/1565gfd/CertBlocker-NoAdmin) — для текущего пользователя, без прав администратора.
 - [CertBlocker-Lite](https://github.com/1565gfd/CertBlocker-Lite) — минимальная версия без прав администратора.
 
+## English
+
+A version of CertBlocker that needs no administrator rights. It marks a certificate as untrusted for the **current user** only (`CurrentUser\Disallowed`). No UAC prompt.
+
+### Features
+
+- Block a certificate from a file (`.cer`, `.crt`, `.der`, `.pem`).
+- Search installed certificates and block the selected one.
+- View and unblock previously blocked certificates.
+- Export a certificate to `.cer`.
+
+To unblock manually: `certmgr.msc` → Untrusted Certificates → delete the entry.
+
+### Requirements
+
+- Windows 7–11.
+- .NET Framework 4.x (included in Windows).
+
+### Build
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1
+```
+
+### Disclaimer
+
+This software is provided "as is", without warranty. Use it at your own risk and only on devices you own or are authorized to manage. To the extent permitted by law, the author is not liable for users' actions or any resulting damage.
+
+### Отказ от ответственности
+
+Программа предоставляется «как есть», без гарантий. Используйте её на свой риск и только на устройствах, которыми вы владеете или которые вам разрешено администрировать. В пределах, допускаемых законом, автор не несёт ответственности за действия пользователей и возможный ущерб.
+
 ## Лицензия
 
 [MIT](LICENSE)
