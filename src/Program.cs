@@ -1,5 +1,6 @@
 // CertBlocker - утилита блокировки (недоверия) сертификатов в Windows.
 // Версия без оформления: стандартный интерфейс WinForms.
+// Интерфейс на двух языках (русский / английский), переключается на лету.
 //
 // Блокировка = добавление сертификата в хранилище недоверенных
 // "Untrusted Certificates" (StoreName.Disallowed, StoreLocation.CurrentUser).
@@ -16,9 +17,11 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Globalization;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography.X509Certificates;
+using System.Threading;
 using System.Windows.Forms;
 
 namespace CertBlocker
@@ -40,16 +43,126 @@ namespace CertBlocker
         const uint LOAD_LIBRARY_SEARCH_SYSTEM32 = 0x00000800;
 
         [STAThread]
-        static void Main()
+        static void Main(string[] args)
         {
             // Выполняем в самом начале, до загрузки прочих библиотек.
             try { SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32); } catch { }
             try { SetDllDirectory(string.Empty); } catch { }
 
+            I18n.Set(I18n.Detect(args));
+
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new MainForm());
         }
+    }
+
+    internal enum Lang { Ru, En }
+
+    internal static class I18n
+    {
+        public static Lang Current = Lang.Ru;
+
+        // Язык при запуске: параметр --lang=ru|en (или /lang:en), иначе язык
+        // интерфейса Windows. Выбор намеренно нигде не сохраняется: программа
+        // не пишет в систему ничего, кроме хранилища Disallowed.
+        public static Lang Detect(string[] args)
+        {
+            foreach (var a in args)
+            {
+                var s = a.TrimStart('-', '/').ToLowerInvariant();
+                if (s == "lang=ru" || s == "lang:ru") return Lang.Ru;
+                if (s == "lang=en" || s == "lang:en") return Lang.En;
+            }
+            return CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? Lang.Ru : Lang.En;
+        }
+
+        public static void Set(Lang lang)
+        {
+            Current = lang;
+            // Тексты исключений .NET попадают в строку состояния; так они
+            // будут на выбранном языке, если он установлен в системе.
+            Thread.CurrentThread.CurrentUICulture = new CultureInfo(lang == Lang.Ru ? "ru-RU" : "en-US");
+        }
+    }
+
+    // Строка интерфейса сразу на обоих языках: пропустить перевод нельзя —
+    // конструктор требует оба варианта.
+    internal sealed class Str
+    {
+        private readonly string ru, en;
+
+        public Str(string ru, string en) { this.ru = ru; this.en = en; }
+
+        public override string ToString() { return I18n.Current == Lang.Ru ? ru : en; }
+
+        public string Format(params object[] args) { return string.Format(ToString(), args); }
+
+        public static implicit operator string(Str s) { return s.ToString(); }
+    }
+
+    internal static class T
+    {
+        public static readonly Str Title = new Str(
+            "CertBlocker — блокировка сертификатов Windows",
+            "CertBlocker — Windows certificate blocker");
+        public static readonly Str Header = new Str(
+            "Добавьте сертификат в список НЕДОВЕРЕННЫХ (для текущего пользователя). После этого Windows и браузеры перестанут ему доверять. Права администратора не требуются. Действие — только по вашей команде.",
+            "Add a certificate to the UNTRUSTED list (for the current user). Windows and browsers will then stop trusting it. Administrator rights are not required. Nothing is done without your command.");
+        public static readonly Str LangName = new Str("Язык интерфейса", "Interface language");
+
+        public static readonly Str BtnFromFile = new Str("Заблокировать из файла (.cer/.crt/.pem)…", "Block from file (.cer/.crt/.pem)…");
+        public static readonly Str BtnRefresh = new Str("Обновить список", "Refresh list");
+        public static readonly Str BtnExport = new Str("Экспорт выбранного (.cer)", "Export selected (.cer)");
+        public static readonly Str LblSearch = new Str("Поиск установленных:", "Search installed:");
+        public static readonly Str BtnSearch = new Str("Искать", "Search");
+        public static readonly Str BtnBlockSel = new Str("Заблокировать выбранный", "Block selected");
+        public static readonly Str LblBlocked = new Str(
+            "Заблокированные сертификаты (Untrusted / Disallowed):",
+            "Blocked certificates (Untrusted / Disallowed):");
+        public static readonly Str BtnUnblock = new Str(
+            "Разблокировать выбранный (вернуть доверие)",
+            "Unblock selected (restore trust)");
+
+        public static readonly Str ColName = new Str("Имя", "Name");
+        public static readonly Str ColIssuerStore = new Str("Издатель / Хранилище", "Issuer / Store");
+        public static readonly Str ColValidUntil = new Str("Действует до", "Valid until");
+        public static readonly Str ColThumbprint = new Str("Отпечаток", "Thumbprint");
+
+        public static readonly Str StReady = new Str("Готово. Выберите действие.", "Ready. Choose an action.");
+        public static readonly Str StRefreshed = new Str("Список обновлён.", "List refreshed.");
+        public static readonly Str StEnterQuery = new Str("Введите текст для поиска.", "Enter text to search for.");
+        public static readonly Str StSearching = new Str("Поиск: {0} …", "Searching: {0} …");
+        public static readonly Str StNothingFound = new Str("Ничего не найдено.", "Nothing found.");
+        public static readonly Str StFound = new Str(
+            "Найдено: {0}. Выберите и нажмите «Заблокировать выбранный».",
+            "Found: {0}. Select one and click \"Block selected\".");
+        public static readonly Str StBlocked = new Str("Заблокировано: {0}", "Blocked: {0}");
+        public static readonly Str StAlreadyBlocked = new Str("Уже заблокирован: {0}", "Already blocked: {0}");
+        public static readonly Str StError = new Str("Ошибка: {0}", "Error: {0}");
+        public static readonly Str StReadError = new Str("Ошибка чтения файла: {0}", "Failed to read the file: {0}");
+        public static readonly Str StSelectFoundFirst = new Str(
+            "Сначала выберите сертификат в верхнем списке.",
+            "Select a certificate in the upper list first.");
+        public static readonly Str StSaved = new Str("Сохранено: {0}", "Saved: {0}");
+        public static readonly Str StExportError = new Str("Ошибка экспорта: {0}", "Export failed: {0}");
+        public static readonly Str StSelectBlocked = new Str(
+            "Выберите сертификат в списке заблокированных.",
+            "Select a certificate in the blocked list.");
+        public static readonly Str StUnblocked = new Str("Разблокировано: {0}", "Unblocked: {0}");
+        public static readonly Str StUnblockFailed = new Str("Не удалось разблокировать: {0}", "Failed to unblock: {0}");
+
+        public static readonly Str OpenFilter = new Str(
+            "Сертификаты (*.cer;*.crt;*.der;*.pem)|*.cer;*.crt;*.der;*.pem|Все файлы (*.*)|*.*",
+            "Certificates (*.cer;*.crt;*.der;*.pem)|*.cer;*.crt;*.der;*.pem|All files (*.*)|*.*");
+        public static readonly Str OpenTitle = new Str(
+            "Выберите файл сертификата для блокировки",
+            "Select a certificate file to block");
+        public static readonly Str SaveFilter = new Str("Сертификат (*.cer)|*.cer", "Certificate (*.cer)|*.cer");
+        public static readonly Str ConfirmUnblock = new Str(
+            "Вернуть доверие сертификату:\n{0}\n\nОн будет удалён из списка недоверенных.",
+            "Restore trust in the certificate:\n{0}\n\nIt will be removed from the untrusted list.");
+        public static readonly Str ConfirmTitle = new Str("Подтверждение", "Confirmation");
     }
 
     internal class FoundCert
@@ -173,47 +286,64 @@ namespace CertBlocker
         private TextBox txtSearch;
         private Label lblStatus;
 
+        private Label lblHeader;
+        private Label lblSearch;
+        private Label lblBlocked;
+        private Button btnFromFile;
+        private Button btnRefresh;
+        private Button btnExport;
+        private Button btnSearch;
+        private Button btnBlockSel;
+        private Button btnUnblock;
+        private ComboBox cmbLang;
+
+        // Последнее сообщение хранится как шаблон + аргументы, чтобы при
+        // смене языка строка состояния перевелась вместе с остальным окном.
+        private Str statusMsg = T.StReady;
+        private object[] statusArgs = new object[0];
+        private bool statusError;
+
         public MainForm()
         {
-            Text = "CertBlocker — блокировка сертификатов Windows";
             Size = new Size(820, 600);
-            MinimumSize = new Size(700, 500);
+            // Шире оригинальных 700: при меньшей ширине список языка,
+            // прижатый к правому краю, наезжал бы на кнопку экспорта.
+            MinimumSize = new Size(780, 500);
             StartPosition = FormStartPosition.CenterScreen;
             Font = new Font("Segoe UI", 9F);
 
-            var lblHeader = new Label
+            lblHeader = new Label
             {
-                Text = "Добавьте сертификат в список НЕДОВЕРЕННЫХ (для текущего пользователя). После этого Windows и браузеры перестанут ему доверять. Права администратора не требуются. Действие — только по вашей команде.",
                 Location = new Point(12, 10),
                 Size = new Size(786, 34),
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
             Controls.Add(lblHeader);
 
-            var btnFromFile = new Button { Text = "Заблокировать из файла (.cer/.crt/.pem)…", Location = new Point(12, 50), Size = new Size(260, 30) };
+            btnFromFile = new Button { Location = new Point(12, 50), Size = new Size(260, 30) };
             btnFromFile.Click += BtnFromFile_Click;
             Controls.Add(btnFromFile);
 
-            var btnRefresh = new Button { Text = "Обновить список", Location = new Point(282, 50), Size = new Size(150, 30) };
-            btnRefresh.Click += (s, e) => { UpdateBlocked(); SetStatus("Список обновлён.", false); };
+            btnRefresh = new Button { Location = new Point(282, 50), Size = new Size(150, 30) };
+            btnRefresh.Click += (s, e) => { UpdateBlocked(); SetStatus(false, T.StRefreshed); };
             Controls.Add(btnRefresh);
 
-            var btnExport = new Button { Text = "Экспорт выбранного (.cer)", Location = new Point(442, 50), Size = new Size(200, 30) };
+            btnExport = new Button { Location = new Point(442, 50), Size = new Size(200, 30) };
             btnExport.Click += (s, e) => ExportSelectedFound();
             Controls.Add(btnExport);
 
-            var lblSearch = new Label { Text = "Поиск установленных:", Location = new Point(12, 92), Size = new Size(150, 20) };
+            lblSearch = new Label { Location = new Point(12, 92), Size = new Size(150, 20) };
             Controls.Add(lblSearch);
 
             txtSearch = new TextBox { Location = new Point(166, 90), Size = new Size(190, 24) };
             txtSearch.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { DoSearch(txtSearch.Text.Trim()); e.SuppressKeyPress = true; } };
             Controls.Add(txtSearch);
 
-            var btnSearch = new Button { Text = "Искать", Location = new Point(362, 89), Size = new Size(80, 26) };
+            btnSearch = new Button { Location = new Point(362, 89), Size = new Size(80, 26) };
             btnSearch.Click += (s, e) => DoSearch(txtSearch.Text.Trim());
             Controls.Add(btnSearch);
 
-            var btnBlockSel = new Button { Text = "Заблокировать выбранный", Location = new Point(448, 89), Size = new Size(200, 26) };
+            btnBlockSel = new Button { Location = new Point(448, 89), Size = new Size(200, 26) };
             btnBlockSel.Click += (s, e) => BlockSelectedFound();
             Controls.Add(btnBlockSel);
 
@@ -227,16 +357,15 @@ namespace CertBlocker
                 MultiSelect = false,
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
-            lstFound.Columns.Add("Имя", 300);
-            lstFound.Columns.Add("Издатель / Хранилище", 250);
-            lstFound.Columns.Add("Действует до", 110);
-            lstFound.Columns.Add("Отпечаток", 300);
+            lstFound.Columns.Add("", 300);
+            lstFound.Columns.Add("", 250);
+            lstFound.Columns.Add("", 110);
+            lstFound.Columns.Add("", 300);
             lstFound.DoubleClick += (s, e) => BlockSelectedFound();
             Controls.Add(lstFound);
 
-            var lblBlocked = new Label
+            lblBlocked = new Label
             {
-                Text = "Заблокированные сертификаты (Untrusted / Disallowed):",
                 Location = new Point(12, 302),
                 Size = new Size(500, 20),
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
@@ -254,14 +383,13 @@ namespace CertBlocker
                 MultiSelect = false,
                 Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right
             };
-            lstBlocked.Columns.Add("Имя", 320);
-            lstBlocked.Columns.Add("Действует до", 120);
-            lstBlocked.Columns.Add("Отпечаток", 320);
+            lstBlocked.Columns.Add("", 320);
+            lstBlocked.Columns.Add("", 120);
+            lstBlocked.Columns.Add("", 320);
             Controls.Add(lstBlocked);
 
-            var btnUnblock = new Button
+            btnUnblock = new Button
             {
-                Text = "Разблокировать выбранный (вернуть доверие)",
                 Location = new Point(12, 506),
                 Size = new Size(300, 32),
                 Anchor = AnchorStyles.Bottom | AnchorStyles.Left
@@ -271,21 +399,68 @@ namespace CertBlocker
 
             lblStatus = new Label
             {
-                Text = "Готово. Выберите действие.",
                 Location = new Point(325, 512),
                 Size = new Size(473, 24),
-                Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
-                ForeColor = Color.FromArgb(0, 100, 0)
+                Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right
             };
             Controls.Add(lblStatus);
 
+            cmbLang = new ComboBox
+            {
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                Location = new Point(698, 54),
+                Size = new Size(100, 23),
+                Anchor = AnchorStyles.Top | AnchorStyles.Right
+            };
+            cmbLang.Items.Add("Русский");
+            cmbLang.Items.Add("English");
+            cmbLang.SelectedIndex = I18n.Current == Lang.Ru ? 0 : 1;
+            cmbLang.SelectedIndexChanged += (s, e) =>
+            {
+                I18n.Set(cmbLang.SelectedIndex == 0 ? Lang.Ru : Lang.En);
+                ApplyLanguage();
+            };
+            Controls.Add(cmbLang);
+
+            ApplyLanguage();
             UpdateBlocked();
         }
 
-        private void SetStatus(string text, bool error)
+        private void ApplyLanguage()
         {
-            lblStatus.Text = text;
-            lblStatus.ForeColor = error ? Color.FromArgb(160, 0, 0) : Color.FromArgb(0, 100, 0);
+            Text = T.Title;
+            lblHeader.Text = T.Header;
+            cmbLang.AccessibleName = T.LangName;
+            btnFromFile.Text = T.BtnFromFile;
+            btnRefresh.Text = T.BtnRefresh;
+            btnExport.Text = T.BtnExport;
+            lblSearch.Text = T.LblSearch;
+            btnSearch.Text = T.BtnSearch;
+            btnBlockSel.Text = T.BtnBlockSel;
+            lstFound.Columns[0].Text = T.ColName;
+            lstFound.Columns[1].Text = T.ColIssuerStore;
+            lstFound.Columns[2].Text = T.ColValidUntil;
+            lstFound.Columns[3].Text = T.ColThumbprint;
+            lblBlocked.Text = T.LblBlocked;
+            lstBlocked.Columns[0].Text = T.ColName;
+            lstBlocked.Columns[1].Text = T.ColValidUntil;
+            lstBlocked.Columns[2].Text = T.ColThumbprint;
+            btnUnblock.Text = T.BtnUnblock;
+            RenderStatus();
+        }
+
+        private void SetStatus(bool error, Str msg, params object[] args)
+        {
+            statusMsg = msg;
+            statusArgs = args;
+            statusError = error;
+            RenderStatus();
+        }
+
+        private void RenderStatus()
+        {
+            lblStatus.Text = statusMsg.Format(statusArgs);
+            lblStatus.ForeColor = statusError ? Color.FromArgb(160, 0, 0) : Color.FromArgb(0, 100, 0);
         }
 
         private void UpdateBlocked()
@@ -329,31 +504,31 @@ namespace CertBlocker
 
         private void DoSearch(string query)
         {
-            if (string.IsNullOrEmpty(query)) { SetStatus("Введите текст для поиска.", true); return; }
-            SetStatus("Поиск: " + query + " …", false);
+            if (string.IsNullOrEmpty(query)) { SetStatus(true, T.StEnterQuery); return; }
+            SetStatus(false, T.StSearching, query);
             var found = CertOps.FindInstalled(query);
             FillFound(found);
             if (found.Count == 0)
-                SetStatus("Ничего не найдено.", true);
+                SetStatus(true, T.StNothingFound);
             else
-                SetStatus("Найдено: " + found.Count + ". Выберите и нажмите «Заблокировать выбранный».", false);
+                SetStatus(false, T.StFound, found.Count);
         }
 
         private void DoBlock(X509Certificate2 cert)
         {
             var name = CertOps.DisplayName(cert);
             var res = CertOps.Block(cert);
-            if (res == "ok") { SetStatus("Заблокировано: " + name, false); UpdateBlocked(); }
-            else if (res == "already") SetStatus("Уже заблокирован: " + name, false);
-            else SetStatus("Ошибка: " + res.Substring(6), true);
+            if (res == "ok") { SetStatus(false, T.StBlocked, name); UpdateBlocked(); }
+            else if (res == "already") SetStatus(false, T.StAlreadyBlocked, name);
+            else SetStatus(true, T.StError, res.Substring(6));
         }
 
         private void BtnFromFile_Click(object sender, EventArgs e)
         {
             using (var dlg = new OpenFileDialog())
             {
-                dlg.Filter = "Сертификаты (*.cer;*.crt;*.der;*.pem)|*.cer;*.crt;*.der;*.pem|Все файлы (*.*)|*.*";
-                dlg.Title = "Выберите файл сертификата для блокировки";
+                dlg.Filter = T.OpenFilter;
+                dlg.Title = T.OpenTitle;
                 if (dlg.ShowDialog() == DialogResult.OK)
                 {
                     X509Certificate2 pub = null;
@@ -365,7 +540,7 @@ namespace CertBlocker
                             pub = new X509Certificate2(loaded.RawData);
                         DoBlock(pub);
                     }
-                    catch (Exception ex) { SetStatus("Ошибка чтения файла: " + ex.Message, true); }
+                    catch (Exception ex) { SetStatus(true, T.StReadError, ex.Message); }
                     finally { if (pub != null) pub.Dispose(); }
                 }
             }
@@ -373,11 +548,11 @@ namespace CertBlocker
 
         private void ExportSelectedFound()
         {
-            if (lstFound.SelectedItems.Count == 0) { SetStatus("Сначала выберите сертификат в верхнем списке.", true); return; }
+            if (lstFound.SelectedItems.Count == 0) { SetStatus(true, T.StSelectFoundFirst); return; }
             var cert = (X509Certificate2)lstFound.SelectedItems[0].Tag;
             using (var dlg = new SaveFileDialog())
             {
-                dlg.Filter = "Сертификат (*.cer)|*.cer";
+                dlg.Filter = T.SaveFilter;
                 var nm = CertOps.DisplayName(cert);
                 foreach (var ch in System.IO.Path.GetInvalidFileNameChars()) nm = nm.Replace(ch, '_');
                 dlg.FileName = (nm.Length > 60 ? nm.Substring(0, 60) : nm) + ".cer";
@@ -385,29 +560,29 @@ namespace CertBlocker
                 try
                 {
                     System.IO.File.WriteAllBytes(dlg.FileName, cert.Export(X509ContentType.Cert));
-                    SetStatus("Сохранено: " + dlg.FileName, false);
+                    SetStatus(false, T.StSaved, dlg.FileName);
                 }
-                catch (Exception ex) { SetStatus("Ошибка экспорта: " + ex.Message, true); }
+                catch (Exception ex) { SetStatus(true, T.StExportError, ex.Message); }
             }
         }
 
         private void BlockSelectedFound()
         {
-            if (lstFound.SelectedItems.Count == 0) { SetStatus("Сначала выберите сертификат в верхнем списке.", true); return; }
+            if (lstFound.SelectedItems.Count == 0) { SetStatus(true, T.StSelectFoundFirst); return; }
             DoBlock((X509Certificate2)lstFound.SelectedItems[0].Tag);
         }
 
         private void UnblockSelected()
         {
-            if (lstBlocked.SelectedItems.Count == 0) { SetStatus("Выберите сертификат в списке заблокированных.", true); return; }
+            if (lstBlocked.SelectedItems.Count == 0) { SetStatus(true, T.StSelectBlocked); return; }
             var thumb = (string)lstBlocked.SelectedItems[0].Tag;
             var name = lstBlocked.SelectedItems[0].Text;
-            var r = MessageBox.Show("Вернуть доверие сертификату:\n" + name + "\n\nОн будет удалён из списка недоверенных.",
-                "Подтверждение", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            var r = MessageBox.Show(T.ConfirmUnblock.Format(name),
+                T.ConfirmTitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (r == DialogResult.Yes)
             {
-                if (CertOps.Unblock(thumb)) { SetStatus("Разблокировано: " + name, false); UpdateBlocked(); }
-                else SetStatus("Не удалось разблокировать: " + name, true);
+                if (CertOps.Unblock(thumb)) { SetStatus(false, T.StUnblocked, name); UpdateBlocked(); }
+                else SetStatus(true, T.StUnblockFailed, name);
             }
         }
     }

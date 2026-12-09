@@ -7,10 +7,15 @@
 ![admin](https://img.shields.io/badge/admin-not%20required-2ECC71)
 ![license](https://img.shields.io/badge/license-MIT-2ECC71)
 
+> **Версия RU/EN.** Это модификация оригинального [CertBlocker-NoAdmin](https://github.com/1565gfd/CertBlocker-NoAdmin) v1.0.2 (коммит `931fa57`): добавлено переключение языка интерфейса между русским и английским. Работа с сертификатами не менялась.
+
 ![Скриншот](docs/screenshot.png)
+
+*Скриншот — из оригинальной версии; в этой сборке справа от кнопок добавлен список выбора языка.*
 
 ## Возможности
 
+- Интерфейс на русском и английском с переключением без перезапуска.
 - Блокировка сертификата из файла (`.cer`, `.crt`, `.der`, `.pem`).
 - Поиск установленных корневых сертификатов и блокировка выбранного сертификата.
 - Просмотр ранее заблокированных сертификатов и их разблокировка.
@@ -33,6 +38,14 @@
 powershell -ExecutionPolicy Bypass -File .\\build.ps1
 ```
 
+## Язык интерфейса
+
+- При запуске язык выбирается по языку интерфейса Windows: русский — для русской системы, английский — для остальных.
+- Переключить язык можно в любой момент в списке «Русский / English» справа от кнопок в верхней части окна.
+- Язык можно задать параметром запуска: `CertBlocker.exe --lang=en` или `CertBlocker.exe --lang=ru` (например, в свойствах ярлыка).
+- Выбор не сохраняется между запусками: программа не записывает настройки ни в реестр, ни в файлы.
+- Системные диалоги (выбор файла, кнопки «Да/Нет») и тексты ошибок Windows отображаются на языке системы.
+
 ## Проверка целостности
 
 Чтобы вычислить SHA-256 хеш файла, выполните:
@@ -41,11 +54,7 @@ powershell -ExecutionPolicy Bypass -File .\\build.ps1
 Get-FileHash -Algorithm SHA256 .\\CertBlocker-NoAdmin.exe
 ```
 
-SHA-256 релиза **v1.0.2**:
-
-```
-D6E2B38E1D57A9C287BEC9C6570202C12DC0F16F1B6B3EA91F434E0E62DAE41A
-```
+Хеш, опубликованный в оригинальном репозитории, относится к официальному релизу **v1.0.2** и с этой модифицированной сборкой не совпадает.
 
 ## Примечания
 
@@ -75,8 +84,11 @@ D6E2B38E1D57A9C287BEC9C6570202C12DC0F16F1B6B3EA91F434E0E62DAE41A
 
 A version of [CertBlocker](https://github.com/1565gfd/CertBlocker) that does not require administrator privileges. It marks a certificate as untrusted for the **current Windows user** only by adding it to the `CurrentUser\\Disallowed` store. UAC elevation and access to Windows Settings are not required.
 
+> **RU/EN edition.** This is a modification of the original [CertBlocker-NoAdmin](https://github.com/1565gfd/CertBlocker-NoAdmin) v1.0.2 (commit `931fa57`) that adds switching of the interface language between Russian and English. Certificate handling is unchanged.
+
 ## Features
 
+- Russian and English interface, switchable without a restart.
 - Block a certificate from a file (`.cer`, `.crt`, `.der`, `.pem`).
 - Find installed root certificates and block a selected certificate.
 - View and unblock previously blocked certificates.
@@ -99,6 +111,14 @@ Run the following command in PowerShell from the project root directory:
 powershell -ExecutionPolicy Bypass -File .\\build.ps1
 ```
 
+## Interface language
+
+- At startup the language follows the Windows display language: Russian on a Russian system, English otherwise.
+- The language can be switched at any time with the "Русский / English" list to the right of the buttons at the top of the window.
+- The language can also be set with a launch parameter: `CertBlocker.exe --lang=en` or `CertBlocker.exe --lang=ru` (for example, in a shortcut's properties).
+- The choice is not remembered between launches: the application writes no settings to the registry or to files.
+- System dialogs (file picker, Yes/No buttons) and Windows error messages appear in the system language.
+
 ## Integrity verification
 
 To calculate the file's SHA-256 hash, run:
@@ -107,11 +127,7 @@ To calculate the file's SHA-256 hash, run:
 Get-FileHash -Algorithm SHA256 .\\CertBlocker-NoAdmin.exe
 ```
 
-SHA-256 for release **v1.0.2**:
-
-```
-D6E2B38E1D57A9C287BEC9C6570202C12DC0F16F1B6B3EA91F434E0E62DAE41A
-```
+The hash published in the original repository refers to the official **v1.0.2** release and does not match this modified build.
 
 ## Notes
 
