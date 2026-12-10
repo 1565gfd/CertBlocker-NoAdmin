@@ -97,16 +97,13 @@ Blocking applies only to the current Windows account (`CurrentUser`), not to the
 
 ## Instructions
 
+The application interface is currently displayed in Russian. Follow these steps using the Russian button and section names shown below.
+
 1. **Launch.** Download the package from Releases and open `CertBlocker-NoAdmin.exe`. Administrator privileges are not required.
-2. **Block from a file.** Choose the certificate import option, select a `.cer`, `.crt`, `.der`, or `.pem` file, review it, and confirm.
-3. **Find an installed certificate.** Locate the required entry in the root certificate list. Check its name and thumbprint, then block it.
-4. **Unblock or export.** Select a certificate in the blocked list and unblock it. If export is available, save the public certificate data as a `.cer` file.
-5. **Scope.** Changes are made in `CurrentUser\\Disallowed` and apply only to the current Windows account.
-
-**Important:** Do not block certificates whose purpose you do not know. This may affect websites and applications used by the current user. Some programs, including Firefox, use separate certificate stores.
-
-**Troubleshooting:** Check the file format, the selected Windows account, and the certificate store. Restart the application in which you are checking the result.
-
+2. **Find blocked certificates.** In the lower part of the window, locate the section `Заблокированные сертификаты (Untrusted / Disallowed):`.
+3. **Select a certificate.** Click the required certificate in the lower table. Check its name and thumbprint before proceeding.
+4. **Unblock it.** Click the button `Разблокировать выбранный (вернуть доверие)` at the bottom-left of the window. If a confirmation dialog appears, confirm the action.
+5. **Scope.** The certificate is removed from `CurrentUser\\Disallowed`; the change applies only to the current Windows user.
 ## Requirements
 
 - Windows 7–11.
