@@ -45,7 +45,6 @@
 powershell -ExecutionPolicy Bypass -File .\\build.ps1
 ```
 
-- Язык можно задать параметром запуска: `CertBlocker.exe --lang=en` или `CertBlocker.exe --lang=ru` (например, в свойствах ярлыка).
 - Выбор не сохраняется между запусками: программа не записывает настройки ни в реестр, ни в файлы.
 - Системные диалоги (выбор файла, кнопки «Да/Нет») и тексты ошибок Windows отображаются на языке системы.
 
@@ -76,5 +75,77 @@ Get-FileHash -Algorithm SHA256 .\\CertBlocker-NoAdmin.exe
 Программа предоставляется «как есть», без каких-либо явных или подразумеваемых гарантий. Автор не несёт ответственности за действия пользователей при работе с программой, включая её ненадлежащее использование, изменение настроек доверия к сертификатам, перебои в работе служб, проблемы безопасности, потерю данных и любые другие последствия — в максимально допустимой применимым законодательством степени. Пользователь самостоятельно отвечает за понимание принципов работы программы и наличие полномочий на её использование в соответствующих системах. Ничто в этом отказе от ответственности не исключает и не ограничивает ответственность в случаях, когда такое исключение или ограничение запрещено применимым законодательством.
 
 ## Лицензия
+
+[MIT](LICENSE)
+
+---
+
+## English translation
+
+A version of [CertBlocker](https://github.com/1565gfd/CertBlocker) that does not require administrator privileges. It marks a certificate as untrusted only for the **current Windows user** by adding it to the `CurrentUser\\Disallowed` store. UAC elevation and access to Windows Settings are not required.
+
+## Features
+
+- Block certificates from files (`.cer`, `.crt`, `.der`, `.pem`).
+- Find installed root certificates and block a selected certificate.
+- View and unblock previously blocked certificates.
+- Export certificates as `.cer` files.
+
+## How it differs from the main edition
+
+Blocking applies only to the current Windows account (`CurrentUser`), not to the entire computer. In return, the application does not require administrator privileges.
+
+## Instructions
+
+1. **Launch.** Download the package from Releases and open `CertBlocker-NoAdmin.exe`. Administrator privileges are not required.
+2. **Block from a file.** Choose the certificate import option, select a `.cer`, `.crt`, `.der`, or `.pem` file, review it, and confirm.
+3. **Find an installed certificate.** Locate the required entry in the root certificate list. Check its name and thumbprint, then block it.
+4. **Unblock or export.** Select a certificate in the blocked list and unblock it. If export is available, save the public certificate data as a `.cer` file.
+5. **Scope.** Changes are made in `CurrentUser\\Disallowed` and apply only to the current Windows account.
+
+**Important:** Do not block certificates whose purpose you do not know. This may affect websites and applications used by the current user. Some programs, including Firefox, use separate certificate stores.
+
+**Troubleshooting:** Check the file format, the selected Windows account, and the certificate store. Restart the application in which you are checking the result.
+
+## Requirements
+
+- Windows 7–11.
+- .NET Framework 4.x (included with Windows).
+
+## Build
+
+Run this command in PowerShell from the project root:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\\build.ps1
+```
+
+## Integrity check
+
+To calculate the file's SHA-256 hash, run:
+
+```powershell
+Get-FileHash -Algorithm SHA256 .\\CertBlocker-NoAdmin.exe
+```
+
+The hash published in the original repository belongs to the official **v1.0.2** release and does not match this modified build.
+
+## Notes
+
+- The application is not signed with a developer certificate. Windows SmartScreen may display a warning on first launch.
+- The only system change is an entry in the `CurrentUser\\Disallowed` store. It can be reverted with the **Unblock** button.
+- The application does not use network connections or launch external processes.
+
+## Other editions
+
+- [CertBlocker](https://github.com/1565gfd/CertBlocker) — system-wide edition; administrator privileges are required.
+- [CertBlocker-NoAdmin](https://github.com/1565gfd/CertBlocker-NoAdmin) — current-user edition; administrator privileges are not required.
+- [CertBlocker-Lite](https://github.com/1565gfd/CertBlocker-Lite) — minimal edition without administrator privileges.
+
+## Disclaimer
+
+This software is provided "as is", without express or implied warranties. To the maximum extent permitted by applicable law, the author is not responsible for improper use, changes to certificate trust settings, service interruptions, security issues, data loss, or other consequences resulting from use of the software. Users are responsible for understanding how the software works and ensuring they have the authority to use it on the relevant systems. Nothing in this disclaimer excludes or limits liability where such exclusion or limitation is prohibited by applicable law.
+
+## License
 
 [MIT](LICENSE)
