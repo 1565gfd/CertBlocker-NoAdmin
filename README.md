@@ -25,50 +25,17 @@
 
 Блокировка применяется только к текущей учётной записи Windows (`CurrentUser`), а не ко всей системе. Взамен программе не требуются права администратора.
 
-## Подробная инструкция по использованию
+## Инструкция
 
-### 1. Подготовка и запуск
-1. Скачайте файл из раздела Releases этого репозитория и при наличии опубликованного SHA-256 сравните хеш именно с выбранным релизом.
-2. Запускайте только сборки из источника, которому доверяете.
-3. Откройте `CertBlocker-NoAdmin.exe` обычным способом. Повышение прав через UAC не требуется.
+1. **Запуск.** Скачайте сборку из Releases и откройте `CertBlocker-NoAdmin.exe`. Права администратора не нужны.
+2. **Блокировка из файла.** Выберите добавление сертификата, укажите файл `.cer`, `.crt`, `.der` или `.pem`, проверьте его и подтвердите действие.
+3. **Поиск установленного сертификата.** Найдите нужную запись в списке корневых сертификатов, проверьте имя и отпечаток (thumbprint), затем выполните блокировку.
+4. **Разблокировка и экспорт.** Выберите сертификат в списке заблокированных и выполните разблокировку. Если доступен экспорт, сохраните открытую часть сертификата в `.cer`.
+5. **Область действия.** Изменения вносятся в `CurrentUser\Disallowed` и касаются только текущей учётной записи Windows.
 
-### 2. Выбор языка
-Переключите язык в списке «Русский / English» в верхней части окна. Также доступны параметры запуска `--lang=ru` и `--lang=en`. Выбор не сохраняется между запусками.
+**Важно:** не блокируйте сертификаты, назначение которых неизвестно. Это может повлиять на сайты и приложения текущего пользователя. Некоторые программы, включая Firefox, используют отдельное хранилище сертификатов.
 
-### 3. Блокировка сертификата из файла
-1. Подготовьте сертификат в формате `.cer`, `.crt`, `.der` или `.pem`.
-2. Выберите в программе действие добавления/блокировки сертификата из файла.
-3. Укажите файл и проверьте сведения о сертификате, если они отображаются.
-4. Убедитесь, что выбран правильный сертификат, затем подтвердите операцию.
-5. Запись будет добавлена в `CurrentUser\Disallowed` — хранилище недоверенных сертификатов только текущего пользователя Windows.
-
-### 4. Поиск установленного сертификата
-1. Откройте список установленных корневых сертификатов.
-2. Найдите нужную запись и проверьте имя, издателя и доступные сведения.
-3. По возможности сверьте отпечаток сертификата (thumbprint) с надёжным источником.
-4. Выберите запись и выполните блокировку.
-
-### 5. Просмотр и разблокировка
-1. Откройте список заблокированных сертификатов.
-2. Проверьте сведения и отпечаток нужной записи.
-3. Выберите сертификат и выполните разблокировку.
-4. Убедитесь, что запись исчезла из списка заблокированных.
-
-### 6. Экспорт
-Если требуется сохранить сертификат, выберите его и используйте экспорт в `.cer`. Экспортируется открытая часть сертификата, а не закрытый ключ.
-
-### 7. Область действия и безопасность
-- Блокировка применяется только к текущей учётной записи Windows; другие пользователи компьютера не затрагиваются.
-- Программа не требует прав администратора, поскольку не изменяет хранилище `LocalMachine`.
-- Приложения могут использовать собственные хранилища сертификатов. В частности, Firefox может не учитывать запись из системного хранилища.
-- Не блокируйте сертификаты, назначение которых вам неизвестно. Это может нарушить доступ к сайтам, службам или приложениям в рамках текущей учётной записи.
-- Перед изменениями убедитесь, что понимаете последствия и имеете разрешение управлять сертификатами своей учётной записи.
-
-### 8. Решение проблем
-- **Сертификат не отображается:** проверьте, что он установлен в хранилище текущего пользователя.
-- **Файл не открывается:** проверьте формат `.cer`, `.crt`, `.der` или `.pem` и целостность файла.
-- **Приложение не видит эффект блокировки:** перезапустите целевое приложение и проверьте, не использует ли оно отдельное хранилище сертификатов.
-- **Программа не запускается:** проверьте совместимость Windows, наличие .NET Framework 4.x и политики запуска EXE-файлов.
+**Если что-то не работает:** проверьте формат файла, выбранную учётную запись и хранилище. Перезапустите приложение, в котором проверяете результат.
 
 ## Требования
 
@@ -125,6 +92,9 @@ Get-FileHash -Algorithm SHA256 .\\CertBlocker-NoAdmin.exe
 
 ## English version
 
+> **Unofficial English documentation / Неофициальная английская документация.** The English version has not been officially released. / Англоязычная версия ещё не выпущена официально.
+
+
 # CertBlocker-NoAdmin
 
 A version of [CertBlocker](https://github.com/1565gfd/CertBlocker) that does not require administrator privileges. It marks a certificate as untrusted for the **current Windows user** only by adding it to the `CurrentUser\\Disallowed` store. UAC elevation and access to Windows Settings are not required.
@@ -143,50 +113,17 @@ A version of [CertBlocker](https://github.com/1565gfd/CertBlocker) that does not
 
 Blocking applies only to the current Windows account (`CurrentUser`), not to the entire system. Administrator privileges are not required.
 
-## Detailed Usage Guide
+## Usage
 
-### 1. Preparation and launch
-1. Download the file from this repository's Releases page. If a SHA-256 checksum is published, compare it with the checksum for the exact release.
-2. Run only builds obtained from a source you trust.
-3. Open `CertBlocker-NoAdmin.exe` normally. UAC elevation is not required.
+1. **Launch.** Download the build from Releases and open `CertBlocker-NoAdmin.exe`. Administrator privileges are not required.
+2. **Block from a file.** Choose the certificate import/block action, select a `.cer`, `.crt`, `.der`, or `.pem` file, verify it, and confirm.
+3. **Find an installed certificate.** Locate it in the root certificate list, check its name and thumbprint, and then block it.
+4. **Unblock or export.** Select the intended entry in the blocked list and unblock it. If export is available, save the public certificate data as `.cer`.
+5. **Scope.** Changes are made in `CurrentUser\Disallowed` and affect only the current Windows account.
 
-### 2. Interface language
-Use the "Русский / English" selector near the top of the window. The `--lang=ru` and `--lang=en` launch parameters are also supported. The selection is not saved between launches.
+**Safety:** Do not block certificates whose purpose you do not understand. This may affect websites and applications for the current user. Some programs, including Firefox, use a separate certificate store.
 
-### 3. Block a certificate from a file
-1. Prepare a certificate in `.cer`, `.crt`, `.der`, or `.pem` format.
-2. Choose the action for adding/blocking a certificate from a file.
-3. Select the file and review the certificate details, if displayed.
-4. Verify that it is the intended certificate, then confirm the operation.
-5. The entry will be added to `CurrentUser\Disallowed`, the untrusted certificates store for the current Windows user only.
-
-### 4. Find an installed certificate
-1. Open the list of installed root certificates.
-2. Locate the intended entry and review its name, issuer, and available details.
-3. Where possible, compare its thumbprint with information from a trusted source.
-4. Select the entry and invoke the blocking action.
-
-### 5. Review and unblock
-1. Open the list of blocked certificates.
-2. Verify the details and thumbprint of the intended entry.
-3. Select the certificate and use the unblock action.
-4. Confirm that the entry is no longer listed as blocked.
-
-### 6. Export
-To save a certificate, select it and use the `.cer` export function. The exported file contains public certificate data, not the private key.
-
-### 7. Scope and safety
-- Blocking applies only to the current Windows account; other users on the computer are not affected.
-- Administrator privileges are not required because the application does not modify the `LocalMachine` store.
-- Applications may use their own certificate stores. Firefox, for example, may not use the system store entry.
-- Do not block certificates whose purpose you do not understand. This may disrupt access to websites, services, or applications for the current account.
-- Make sure you understand the consequences and are authorized to manage certificates in your account.
-
-### 8. Troubleshooting
-- **The certificate is not listed:** check that it is installed in the current user's store.
-- **The file cannot be opened:** verify that it is a valid `.cer`, `.crt`, `.der`, or `.pem` file and that it is intact.
-- **The target application appears unaffected:** restart it and check whether it uses a separate certificate store.
-- **The application will not start:** check Windows compatibility, .NET Framework 4.x, and EXE execution policies.
+**Troubleshooting:** Check the file format, current account, and selected store. Restart the target application to verify the result.
 
 ## Requirements
 
