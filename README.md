@@ -108,6 +108,10 @@ The application interface is currently displayed in Russian. Follow these steps 
 3. **Find installed certificates.** Enter a search term in `Поиск установленных:` and click `Искать`. Verify the name and thumbprint of the result.
 4. **Unblock a certificate.** Select the certificate in the lower table, verify its name and thumbprint, and click `Разблокировать выбранный (вернуть доверие)`. Check the selected entry carefully if a confirmation dialog appears.
 5. **Scope.** Blocking adds the certificate to `CurrentUser\\Disallowed`; unblocking removes it from that store. The change applies only to the current Windows user.
+## Safety and troubleshooting
+
+Do not block certificates whose purpose you do not understand. Incorrect changes can affect websites and applications used by the current Windows user. Some applications, including Firefox, use their own certificate stores. If a file cannot be opened, verify its format and integrity; if an application does not reflect the change, restart it and check which certificate store it uses.
+
 ## Requirements
 
 - Windows 7–11.
