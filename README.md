@@ -69,11 +69,10 @@ Get-FileHash -Algorithm SHA256 .\\CertBlocker-NoAdmin.exe
 - Единственное изменение — запись в хранилище `CurrentUser\\Disallowed`. Его можно отменить кнопкой «Разблокировать».
 - Приложение не использует сеть и не запускает внешние процессы.
 
-## Другие версии
+## Другие редакции
 
-- [CertBlocker](https://github.com/1565gfd/CertBlocker) — системная версия; требуются права администратора.
-- [CertBlocker-NoAdmin](https://github.com/1565gfd/CertBlocker-NoAdmin) — версия для текущего пользователя; права администратора не требуются.
-- [CertBlocker-Lite](https://github.com/1565gfd/CertBlocker-Lite) — минимальная версия без прав администратора.
+- [CertBlocker](https://github.com/1565gfd/CertBlocker) — системная редакция; для изменения системного хранилища нужны права администратора.
+- [CertBlocker-Lite](https://github.com/1565gfd/CertBlocker-Lite) — упрощённая редакция для текущего пользователя без поиска установленных сертификатов.
 
 ## Отказ от ответственности
 
@@ -140,9 +139,8 @@ The hash published in the original repository belongs to the official **v1.0.2**
 
 ## Other editions
 
-- [CertBlocker](https://github.com/1565gfd/CertBlocker) — system-wide edition; administrator privileges are required.
-- [CertBlocker-NoAdmin](https://github.com/1565gfd/CertBlocker-NoAdmin) — current-user edition; administrator privileges are not required.
-- [CertBlocker-Lite](https://github.com/1565gfd/CertBlocker-Lite) — minimal edition without administrator privileges.
+- [CertBlocker](https://github.com/1565gfd/CertBlocker) — system-wide edition; administrator privileges are required to modify the system store.
+- [CertBlocker-Lite](https://github.com/1565gfd/CertBlocker-Lite) — simplified current-user edition without installed-certificate search.
 
 ## Disclaimer
 
